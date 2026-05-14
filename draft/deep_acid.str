@@ -1,0 +1,37 @@
+await initHydra({ feedStrudel: 1 });
+osc(30, 0.01, 1)
+  .mult(osc(20, -0.1, 1).modulate(noise(3, 1)).rotate(0.7))
+  .posterize([3, 10, 2].fast(0.5).smooth(1))
+  .modulateRotate(o0, () => mouse.x * 0.003)
+  .out();
+// src(s0).kaleid(H("<4 5 6>"))
+// .diff(osc(1,0.5,5))
+// .modulateScale(osc(2,-0.25,1))
+// .out()
+
+setCps(140 / 60 / 4);
+$drums: sound("sbd!4")._scope().duck("2:3:4").duckattack(0.2).duckdepth(0.8);
+
+$bass: note(irand(10).sub(7).seg(16))
+  .scale("d:minor")
+  ._punchcard()
+  .distort("2.2:.3")
+  .sound("sawtooth")
+  .lpf(200)
+  .lpenv(slider(0.8874, 0.8))
+  .lpq(12)
+  .orbit(2);
+
+$saw: sound("supersaw")
+  .detune(1)
+  .rel(5)
+  .beat(2, 32)
+  .slow(2)
+  .orbit(3)
+  .fm("2")
+  .fmh(2.04)
+  .room(1)
+  .roomsize(6)
+  ._scope();
+
+// $hihat: s("pulse").orbit(5).seg(16).dec(0.1).fm(time).fmh(time)._scope();

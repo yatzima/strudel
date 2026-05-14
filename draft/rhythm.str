@@ -1,0 +1,63 @@
+setCpm(140 / 4);
+
+// Define constants
+const velocities = slider(0.5, 0, 0.7, 0.1); // Random gain
+const velRate = slider(11, 1, 16, 1); // Velocity rate
+const segRate = slider(4, 0, 32, 1); // Segment/speed rate
+const degradeBy = slider(0.3, 0, 1, 0.01); // Degradation amount
+const fastSometimes = slider(0.2, 0, 1, 0.1); // Fast sometimes probability
+const fastRate = slider(2, 0, 4, 0.25); // Fast multiplier
+const speedSometimes = slider(0.5, 0, 1, 0.1); // Speed sometimes probability
+const speedRate = slider(0.75, 0, 4, 0.25); // Speed rate
+const rib = slider(25, 0, 100, 1); // RIB (random impulse) amount
+const room = slider(1, 0, 1, 0.1); // Reverb
+
+// Rhythm
+$drums: sound("bd:4!4")._punchcard();
+$hihat: sound("hh:6!4")
+  .gain(perlin.range(velocities, 0.7).fast(velRate))
+  .seg(segRate)
+  .degradeBy(degradeBy)
+  .speed(speedRate)
+  .sometimesBy(fastSometimes, (x) => x.fast(fastRate))
+  .sometimesBy(speedSometimes, (x) => x.speed(speedRate))
+  .rib(rib, 1)
+  .room(room)
+  ._punchcard();
+
+// Melody
+$melody: note("[0 0 3 3 0 7 5 5], [5 5 9 9 8 14 0 5]".sub(-7))
+  .sound("sawtooth")
+  .scale("d:minor")
+  .orbit(2)
+  .lpf(800)
+  .lpenv(0.8)
+  ._pianoroll();
+
+// Bass
+// $bass: note("0 0 8 8 5 5 3 3".sub(14).seg(16))
+//   .sound("supersaw")
+//   .scale("d:minor")
+//   .distort("2.2:.3");
+
+// Visualization
+await initHydra();
+function r(min = 0, max = 1) {
+  return Math.random() * (max - min) + min;
+}
+
+solid(1, 1, 1)
+  .diff(
+    shape([4, 4, 4, 24].smooth().fast(0.5), r(0.6, 0.93), 0.09).repeat(20, 10),
+  )
+  .modulateScale(osc(8).rotate(r(-0.5, 0.5)), 0.52)
+  .add(
+    src(o0)
+      .scale(0.965)
+      .rotate(0.012 * Math.round(r(-2, 1)))
+      .color(r(), r(), r())
+      .modulateRotate(o0, r(0, 0.5))
+      .brightness(0.15),
+    0.7,
+  )
+  .out();
